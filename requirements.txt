@@ -16,3 +16,4 @@ gunicorn==22.0.0
 setuptools<81
 pytest==8.4.2
 playwright==1.55.0
+youtube-transcript-api>=1.2.5

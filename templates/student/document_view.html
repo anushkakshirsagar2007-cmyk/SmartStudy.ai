@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ doc.original_name }}{% endblock %}
 {% block page_title %}{{ doc.original_name }}{% endblock %}
-{% block page_subtitle %}{{ doc.subject }} · {{ doc.word_count }} words · {{ doc.page_count }} page(s){% endblock %}
+{% block page_subtitle %}{{ doc.subject }} · {{ doc.word_count }} words{% if doc.file_type != 'youtube' %} · {{ doc.page_count }} page(s){% else %} · YouTube lesson{% endif %}{% endblock %}
 
 {% block topbar_actions %}
 <a href="{{ url_for('student.workspace') }}" class="btn btn-ghost btn-sm">← Workspace</a>
 {% endblock %}
 
 {% block content %}
-<div style="display:grid; grid-template-columns: minmax(320px, 380px) 1fr; gap:1.75rem; align-items:start;">
+<div class="document-layout" style="display:grid; grid-template-columns: minmax(320px, 380px) 1fr; gap:1.75rem; align-items:start;">
   <!-- Left: Document Info + AI Actions -->
   <div>
     <!-- Document Info Card -->
@@ -16,11 +16,11 @@
       <div class="card-body">
         <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.25rem">
           <div style="width:56px;height:56px;border-radius:var(--radius-lg);background:var(--primary-50);display:flex;align-items:center;justify-content:center;font-size:1.75rem">
-            {{ '🖼️' if doc.file_type in ('png','jpg','jpeg','webp') else '📄' if doc.file_type == 'pdf' else '📃' }}
+            {{ '▶️' if doc.file_type == 'youtube' else '🖼️' if doc.file_type in ('png','jpg','jpeg','webp') else '📄' if doc.file_type == 'pdf' else '📃' }}
           </div>
           <div>
             <div style="font-weight:700;font-size:1rem;word-break:break-word">{{ doc.original_name }}</div>
-            <div style="font-size:.8rem;color:var(--text-muted);margin-top:.2rem">{{ doc.file_type|upper }} · {{ (doc.file_size / 1024)|round(1) }}KB</div>
+            <div style="font-size:.8rem;color:var(--text-muted);margin-top:.2rem">{% if doc.file_type == 'youtube' %}YouTube video{% else %}{{ doc.file_type|upper }} · {{ (doc.file_size / 1024)|round(1) }}KB{% endif %}</div>
           </div>
         </div>
 
@@ -127,7 +127,8 @@
       <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.875rem 1.25rem;">
         <div style="display:flex; align-items:center; gap:0.75rem;">
           <h3 style="margin:0; font-size:1rem; font-weight:700;">
-            {% if doc.file_type == 'pdf' %}📄 Interactive PDF Preview
+            {% if doc.file_type == 'youtube' %}▶️ Video and transcript
+            {% elif doc.file_type == 'pdf' %}📄 Interactive PDF Preview
             {% elif doc.file_type in ('png', 'jpg', 'jpeg', 'webp') %}🖼️ Image Preview
             {% else %}📝 Document Content Preview{% endif %}
           </h3>
@@ -135,23 +136,38 @@
         </div>
         
         <div style="display:flex; align-items:center; gap:0.5rem;">
-          {% if doc.file_type == 'pdf' %}
+          {% if doc.file_type == 'youtube' %}
+          <a href="https://www.youtube.com/watch?v={{ doc.stored_name }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open on YouTube</a>
+          {% elif doc.file_type == 'pdf' %}
           <div style="display:flex; background:rgba(255,255,255,0.06); padding:2px; border-radius:6px; border:1px solid var(--border);">
             <button type="button" onclick="switchDocTab('pdf')" id="tab-btn-pdf" class="btn btn-sm btn-primary" style="padding:0.25rem 0.65rem; font-size:0.75rem;">📄 PDF Viewer</button>
             <button type="button" onclick="switchDocTab('text')" id="tab-btn-text" class="btn btn-sm btn-ghost" style="padding:0.25rem 0.65rem; font-size:0.75rem;">📝 Extracted Text</button>
           </div>
           {% endif %}
+          {% if doc.file_type != 'youtube' %}
           <a href="{{ url_for('student.serve_document_file', doc_id=doc.id) }}" target="_blank" class="btn btn-outline btn-sm" style="font-size:0.75rem; padding:0.3rem 0.65rem;" title="Open in new window">
             🔗 Fullscreen
           </a>
           <a href="{{ url_for('student.serve_document_file', doc_id=doc.id) }}" download="{{ doc.original_name }}" class="btn btn-ghost btn-sm" style="font-size:0.75rem; padding:0.3rem 0.65rem;" title="Download original file">
             ⬇ Download
           </a>
+          {% endif %}
         </div>
       </div>
 
       <div class="card-body" style="padding:1rem;">
-        {% if doc.file_type == 'pdf' %}
+        {% if doc.file_type == 'youtube' %}
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/{{ doc.stored_name }}"
+                    title="YouTube video player"
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen></iframe>
+          </div>
+          <h4 style="margin:1.25rem 0 .5rem">Video transcript</h4>
+          <div class="transcript-content">{{ doc.content_text }}</div>
+        {% elif doc.file_type == 'pdf' %}
           <!-- PDF Embedded Frame -->
           <div id="pdf-view-pane" style="width:100%; min-height:160px;">
             <div id="pdf-preview-status" role="status" style="padding:1rem;color:var(--text-muted);">

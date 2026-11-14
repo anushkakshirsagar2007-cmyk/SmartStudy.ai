@@ -55,7 +55,7 @@
           Study Smarter with<br /><span class="gradient-text">AI at Your Side</span>
         </h1>
         <p class="hero-subtitle">
-          Upload documents, generate notes & quizzes, create flashcards, and get instant AI-powered answers. Your personal study partner is here.
+          Upload class materials or paste a YouTube lesson. Get clear study notes, quizzes, flashcards, and helpful answers when you need them.
         </p>
         <div class="hero-actions">
           <a href="{{ url_for('auth.register') }}" class="hero-btn-primary">
@@ -104,7 +104,8 @@
           ('📅', '#FDF4FF', '💜', 'Study Planner', 'Organize tasks with priorities, deadlines, and status tracking. Never miss an assignment again.'),
           ('📈', '#ECFDF5', '🟢', 'Progress Analytics', 'Visualize your study activity, quiz scores, and learning trends with beautiful charts.'),
           ('📝', '#FFFBEB', '🟡', 'Notes Manager', 'Create, edit, search, and bookmark notes. Rich markdown support with subject organization.'),
-          ('🔒', '#FEF2F2', '🔴', 'Private & Secure', 'Your documents and study data are completely private — other students cannot access your content.')
+          ('🔒', '#FEF2F2', '🔴', 'Private & Secure', 'Your documents and study data are completely private — other students cannot access your content.'),
+          ('▶️', '#FFF1F2', '🔴', 'YouTube Study Notes', 'Paste a video link to get its caption transcript, a clear summary, and organized study notes.')
         ] %}
         {% for icon, bg, _, title, desc in features %}
         <div class="feature-card">

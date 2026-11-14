@@ -10,6 +10,7 @@ A comprehensive, full-stack AI-driven educational web platform designed to help 
 - **Multi-Format Document Upload**: Support for PDF, TXT, DOCX, and Markdown files.
 - PDFs are extracted page by page. Sparse/image-only pages in mixed or scanned PDFs are sent to OpenRouter vision in order, where visible text, equations, tables, and diagrams are analyzed. The page ceiling is configurable; incomplete processing is reported rather than silently treated as complete.
 - **AI Summary & Structured Notes**: Generates concise takeaways and revision notes automatically.
+- **YouTube Study Notes**: Paste a video link to save its caption transcript, summary, and organized Markdown notes in your workspace. Videos need captions, and AI generation requires an OpenRouter API key.
 - **AI Quiz Generation**: Generates multiple-choice questions with answers and detailed explanations.
 - **AI Flashcards**: Creates smart spaced-repetition decks ready for active recall study.
 

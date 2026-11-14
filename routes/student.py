@@ -5,6 +5,7 @@ import io
 import re
 import tempfile
 from datetime import datetime, timedelta
+from urllib.parse import parse_qs, urlparse
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app, abort, send_from_directory
 from flask_login import login_required, current_user
 from models import User, Note, Task, Document, Quiz, Question, QuizAttempt, FlashcardSet, Flashcard, ChatMessage, StudySession
@@ -18,6 +19,59 @@ ALLOWED_EXTENSIONS = {'pdf', 'txt', 'docx', 'md', 'png', 'jpg', 'jpeg', 'webp'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def extract_youtube_video_id(url):
+    parsed_url = urlparse(url.strip())
+    hostname = (parsed_url.hostname or '').lower()
+    if parsed_url.scheme not in ('http', 'https'):
+        raise ValueError('Enter a complete YouTube video link.')
+
+    video_id = None
+    if hostname in ('youtu.be', 'www.youtu.be'):
+        video_id = parsed_url.path.strip('/').split('/')[0]
+    elif hostname in ('youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'):
+        path_parts = parsed_url.path.strip('/').split('/')
+        if parsed_url.path == '/watch':
+            video_id = parse_qs(parsed_url.query).get('v', [None])[0]
+        elif len(path_parts) > 1 and path_parts[0] in ('embed', 'shorts', 'live'):
+            video_id = path_parts[1]
+
+    if not video_id or not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+        raise ValueError('Enter a valid YouTube video link.')
+    return video_id
+
+
+def fetch_youtube_transcript(video_id):
+    from youtube_transcript_api import YouTubeTranscriptApi
+    from youtube_transcript_api._errors import (
+        NoTranscriptFound,
+        TranscriptsDisabled,
+        VideoUnavailable,
+        YouTubeTranscriptApiException,
+    )
+
+    try:
+        transcripts = list(YouTubeTranscriptApi().list(video_id))
+        if not transcripts:
+            raise ValueError('This video does not have captions available.')
+
+        transcript = next(
+            (item for item in transcripts if item.language_code.lower().startswith('en')),
+            transcripts[0]
+        )
+        snippets = transcript.fetch()
+        text = '\n'.join(snippet.text for snippet in snippets if snippet.text.strip())
+        if len(text.strip()) < 50:
+            raise ValueError('The available captions are too short to create useful study notes.')
+        return text
+    except (TranscriptsDisabled, NoTranscriptFound):
+        raise ValueError('Captions are unavailable for this video. Try a video with captions enabled.') from None
+    except VideoUnavailable:
+        raise ValueError('This video is unavailable. Check the link and try another video.') from None
+    except YouTubeTranscriptApiException:
+        current_app.logger.exception('Could not fetch YouTube captions for video %s', video_id)
+        raise ValueError('We could not read captions from this video. Please try again later.') from None
 
 
 def _supabase_storage_api_url(path):
@@ -757,6 +811,73 @@ def upload_document():
     return redirect(url_for('student.document_view', doc_id=document.id))
 
 
+@student_bp.route('/workspace/youtube', methods=['POST'])
+@login_required
+def summarize_youtube_video():
+    video_url = request.form.get('video_url', '').strip()
+    subject = request.form.get('subject', 'General').strip()[:100] or 'General'
+    try:
+        video_id = extract_youtube_video_id(video_url)
+    except ValueError as error:
+        flash(str(error), 'error')
+        return redirect(url_for('student.workspace'))
+
+    from routes.api import ai_error_response, generate_document_material, require_ai_client
+    client, model, ai_error = require_ai_client()
+    if ai_error:
+        flash('AI is not configured. Add OPENROUTER_API_KEY in the server environment and redeploy.', 'error')
+        return redirect(url_for('student.workspace'))
+
+    try:
+        transcript = fetch_youtube_transcript(video_id)
+        notes_content = generate_document_material(
+            client, model, f'YouTube video {video_id}', subject, transcript, 'notes'
+        )
+        summary = generate_document_material(
+            client, model, f'YouTube video {video_id}', subject, transcript, 'summary'
+        )
+        document = Document(
+            user_id=current_user.id,
+            original_name=f'YouTube video {video_id}',
+            stored_name=video_id,
+            file_type='youtube',
+            file_size=len(transcript.encode('utf-8')),
+            content_text=transcript,
+            summary=summary,
+            subject=subject,
+            is_processed=True,
+            page_count=0,
+            word_count=len(transcript.split())
+        )
+        db.session.add(document)
+        db.session.flush()
+        db.session.add(Note(
+            user_id=current_user.id,
+            title=f'Video notes: {video_id}',
+            content=notes_content,
+            subject=subject,
+            is_ai_generated=True,
+            source_document_id=document.id,
+            color='#7C3AED'
+        ))
+        db.session.add(StudySession(user_id=current_user.id, activity_type='document', subject=subject))
+        db.session.commit()
+        flash('Video summary and study notes are ready.', 'success')
+        return redirect(url_for('student.document_view', doc_id=document.id))
+    except ValueError as error:
+        db.session.rollback()
+        flash(str(error), 'error')
+    except Exception as error:
+        db.session.rollback()
+        ai_response, status_code = ai_error_response(error, 'YouTube study material generation')
+        if status_code < 500:
+            flash(ai_response.get_json().get('error', 'Could not process this video.'), 'error')
+        else:
+            current_app.logger.exception('YouTube study material generation failed for video %s', video_id)
+            flash('We could not process this video right now. Please try again.', 'error')
+    return redirect(url_for('student.workspace'))
+
+
 @student_bp.route('/workspace/document/<int:doc_id>')
 @login_required
 def document_view(doc_id):
@@ -777,6 +898,8 @@ def document_view(doc_id):
 def serve_document_file(doc_id):
     """Serve uploaded document, PDF, or image file securely for inline preview."""
     doc = Document.query.filter_by(id=doc_id, user_id=current_user.id).first_or_404()
+    if doc.file_type == 'youtube':
+        abort(404)
     if doc.stored_name.startswith('supabase:'):
         if not current_app.config['SUPABASE_STORAGE_ENABLED']:
             return jsonify({'error': 'Supabase Storage is not configured on the server.'}), 503
@@ -817,7 +940,7 @@ def serve_document_file(doc_id):
 def delete_document(doc_id):
     doc = Document.query.filter_by(id=doc_id, user_id=current_user.id).first_or_404()
 
-    if doc.stored_name.startswith('supabase:'):
+    if doc.file_type != 'youtube' and doc.stored_name.startswith('supabase:'):
         if not current_app.config['SUPABASE_STORAGE_ENABLED']:
             flash('Supabase Storage is not configured; the document was not deleted.', 'error')
             return redirect(url_for('student.workspace'))
@@ -827,7 +950,7 @@ def delete_document(doc_id):
             current_app.logger.exception('Could not delete stored document %s', doc.id)
             flash('The original file could not be deleted from storage. The document was not removed.', 'error')
             return redirect(url_for('student.workspace'))
-    else:
+    elif doc.file_type != 'youtube':
         user_upload_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(current_user.id))
         file_path = os.path.join(user_upload_dir, doc.stored_name)
         if os.path.exists(file_path):

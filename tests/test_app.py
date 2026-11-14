@@ -722,3 +722,79 @@ def test_summary_generation_sends_every_chunk_to_provider():
     assert any("FIRST_PAGE_SENTINEL" in item for item in submitted_sources)
     assert any("LAST_PAGE_SENTINEL" in item for item in submitted_sources)
     assert len(submitted_sources) > 2
+
+
+def test_youtube_video_links_are_validated():
+    from routes.student import extract_youtube_video_id
+
+    assert extract_youtube_video_id("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("https://youtu.be/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("https://youtube.com/shorts/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+
+    for invalid_url in (
+        "https://example.com/watch?v=dQw4w9WgXcQ",
+        "https://youtu.be/too-short",
+        "javascript://youtube.com/watch?v=dQw4w9WgXcQ",
+    ):
+        with pytest.raises(ValueError):
+            extract_youtube_video_id(invalid_url)
+
+
+def test_youtube_study_material_is_saved_with_its_source(monkeypatch):
+    from routes import student as student_routes
+
+    client, csrf_token = student("youtubenotes@t.co")
+    transcript = "A useful lecture transcript explaining a key scientific concept. " * 4
+    generated_material = []
+
+    monkeypatch.setattr(student_routes, "fetch_youtube_transcript", lambda video_id: transcript)
+    monkeypatch.setattr(
+        "routes.api.require_ai_client",
+        lambda: (object(), "test-model", None)
+    )
+
+    def generate_material(client, model, title, subject, content, material_type):
+        generated_material.append(material_type)
+        return "## Video notes\n- Key concept" if material_type == "notes" else "A clear video summary."
+
+    monkeypatch.setattr("routes.api.generate_document_material", generate_material)
+    workspace = client.get("/student/workspace")
+    assert workspace.status_code == 200
+    assert b'id="youtube-form"' in workspace.data
+
+    response = post(
+        client,
+        "/student/workspace/youtube",
+        {"video_url": "https://youtu.be/dQw4w9WgXcQ", "subject": "Biology"},
+        csrf_token
+    )
+
+    assert response.status_code == 302
+    assert generated_material == ["notes", "summary"]
+
+    with app.app_context():
+        document = Document.query.filter_by(file_type="youtube").one()
+        document_id = document.id
+        note = document.notes.one()
+        assert document.user_id == user("youtubenotes@t.co").id
+        assert document.stored_name == "dQw4w9WgXcQ"
+        assert document.content_text == transcript
+        assert document.summary == "A clear video summary."
+        assert note.is_ai_generated is True
+        assert note.content == "## Video notes\n- Key concept"
+
+    document_page = client.get(response.headers["Location"])
+    assert b"youtube-nocookie.com/embed/dQw4w9WgXcQ" in document_page.data
+    assert b"Video transcript" in document_page.data
+    assert client.get(f"/student/workspace/file/{document_id}").status_code == 404
+
+    delete_token = token(client, "/student/workspace")
+    delete_response = post(
+        client,
+        f"/student/workspace/document/{document_id}/delete",
+        {},
+        delete_token
+    )
+    assert delete_response.status_code == 302
+    with app.app_context():
+        assert Document.query.filter_by(file_type="youtube").count() == 0
