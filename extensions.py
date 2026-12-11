@@ -42,6 +42,10 @@ def create_app():
     app.config['REMEMBER_COOKIE_SECURE'] = os.environ.get('COOKIE_SECURE') == '1'
     app.config['WTF_CSRF_TIME_LIMIT'] = None
     app.config['SQLALCHEMY_DATABASE_URI'] = _database_uri_from_env()
+    if app.config['SQLALCHEMY_DATABASE_URI'].startswith('postgresql+psycopg://'):
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+            'connect_args': {'prepare_threshold': None}
+        }
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     default_upload_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
     if os.environ.get('VERCEL') == '1':
