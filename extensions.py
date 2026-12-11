@@ -25,7 +25,10 @@ def _database_uri_from_env():
 
 
 def create_app():
-    app = Flask(__name__, static_folder='public/static')
+    app_options = {'static_folder': 'public/static'}
+    if os.environ.get('VERCEL') == '1':
+        app_options['instance_path'] = os.path.join(tempfile.gettempdir(), 'smartstudy-instance')
+    app = Flask(__name__, **app_options)
     
     # Configuration
     secret = os.environ.get('SECRET_KEY', '')
