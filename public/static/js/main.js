@@ -21,8 +21,13 @@ function showFlash(message, type = 'info') {
   const container = document.querySelector('.flash-container') || createFlashContainer();
   const el = document.createElement('div');
   el.className = `flash-msg ${type}`;
-  const icons = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠' };
-  el.innerHTML = `<span>${icons[type] || 'ℹ'}</span><span>${message}</span><button class="flash-close" aria-label="Close">✕</button>`;
+  const svgIcons = {
+    success: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>',
+    error: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:#EF4444;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>',
+    info: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:#3B82F6;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    warning: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:#F59E0B;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>'
+  };
+  el.innerHTML = `<span style="display:flex;align-items:center;">${svgIcons[type] || svgIcons.info}</span><span>${message}</span><button class="flash-close" aria-label="Close">✕</button>`;
   container.appendChild(el);
   el.querySelector('.flash-close').addEventListener('click', () => dismissFlash(el));
   setTimeout(() => dismissFlash(el), 4500);
@@ -262,4 +267,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initAutoResize();
   highlightActiveNav();
   animateProgressBars();
+
+  const mast = document.querySelector('.mast');
+  const mastToggle = document.querySelector('.mast-toggle');
+  if (mast && mastToggle) {
+    mastToggle.addEventListener('click', () => {
+      const open = mast.classList.toggle('is-open');
+      mastToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mastToggle.textContent = open ? 'Close' : 'Menu';
+    });
+  }
 });
