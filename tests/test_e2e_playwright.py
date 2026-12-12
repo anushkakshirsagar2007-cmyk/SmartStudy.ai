@@ -38,6 +38,30 @@ def running_app(tmp_path, monkeypatch):
         thread.join(timeout=5)
 
 
+def test_flash_and_loading_messages_render_markup_as_text(running_app):
+    base_url, _ = running_app
+    with sync_playwright() as playwright:
+        try:
+            browser = playwright.chromium.launch()
+        except PlaywrightError as error:
+            pytest.skip(f'Install the Playwright Chromium browser to run browser tests: {error}')
+
+        try:
+            page = browser.new_page()
+            page.goto(f'{base_url}/auth/login')
+            message = '<img id="message-markup" src="x">'
+            page.evaluate(
+                '(message) => { showFlash(message); showLoading(message); }',
+                message
+            )
+
+            assert page.locator('#message-markup').count() == 0
+            assert page.locator('.flash-msg').last.locator('span').nth(1).text_content() == message
+            assert page.locator('#loading-overlay p').text_content() == message
+        finally:
+            browser.close()
+
+
 def test_student_workflows_manual_payment_and_admin_approval(running_app):
     base_url, app = running_app
     console_errors = []

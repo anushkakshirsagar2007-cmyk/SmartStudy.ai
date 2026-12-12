@@ -165,6 +165,12 @@ Upload size is not the only processing constraint: the app downloads each file t
 - **Legal pages** (`/terms`, `/privacy`, `/refund`) are plain templates: review and edit them for your situation before accepting real payments.
 - **Tests:** install `requirements.txt`, then run `pytest -q`. Install the browser once with `python -m playwright install chromium` to run the real-browser E2E test. The live OpenRouter integration test is skipped unless `OPENROUTER_API_KEY` is set; it sends real requests using the configured model.
 
+## Google AdSense
+- The AdSense loader is limited to public pages; authenticated, sign-in, and admin pages do not load ads.
+- `/ads.txt` publishes the existing AdSense publisher ID. Confirm it matches your approved AdSense account after deployment.
+- Enable Auto ads and complete site review in AdSense. Ad serving is not guaranteed by the code alone; fixed ad units also require slot IDs from your AdSense account.
+- Configure a Google-certified consent management platform in AdSense for regions where consent is required, and keep the Privacy Policy aligned with your actual settings.
+
 ## ✅ Launch checklist
 Complete and verify these items before accepting real users or payments:
 

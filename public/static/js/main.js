@@ -27,7 +27,18 @@ function showFlash(message, type = 'info') {
     info: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:#3B82F6;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
     warning: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:#F59E0B;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>'
   };
-  el.innerHTML = `<span style="display:flex;align-items:center;">${svgIcons[type] || svgIcons.info}</span><span>${message}</span><button class="flash-close" aria-label="Close">✕</button>`;
+  const icon = document.createElement('span');
+  icon.style.display = 'flex';
+  icon.style.alignItems = 'center';
+  icon.innerHTML = Object.prototype.hasOwnProperty.call(svgIcons, type) ? svgIcons[type] : svgIcons.info;
+  const messageText = document.createElement('span');
+  messageText.textContent = String(message);
+  const closeButton = document.createElement('button');
+  closeButton.className = 'flash-close';
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', 'Close');
+  closeButton.textContent = '✕';
+  el.append(icon, messageText, closeButton);
   container.appendChild(el);
   el.querySelector('.flash-close').addEventListener('click', () => dismissFlash(el));
   setTimeout(() => dismissFlash(el), 4500);
@@ -163,11 +174,15 @@ function showLoading(message = 'Processing...') {
     overlay = document.createElement('div');
     overlay.id = 'loading-overlay';
     overlay.className = 'loading-overlay';
-    overlay.innerHTML = `<div class="spinner"></div><p style="font-weight:600;color:var(--primary)">${message}</p>`;
+    const spinner = document.createElement('div');
+    spinner.className = 'spinner';
+    const label = document.createElement('p');
+    label.style.fontWeight = '600';
+    label.style.color = 'var(--primary)';
+    overlay.append(spinner, label);
     document.body.appendChild(overlay);
-  } else {
-    overlay.querySelector('p').textContent = message;
   }
+  overlay.querySelector('p').textContent = String(message);
   overlay.style.display = 'flex';
 }
 

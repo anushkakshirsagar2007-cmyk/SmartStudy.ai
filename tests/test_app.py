@@ -93,6 +93,29 @@ def test_public_homepage_and_static_assets_load():
     assert favicon.mimetype == "image/vnd.microsoft.icon"
 
 
+def test_ads_txt_is_served_for_the_configured_publisher():
+    response = app.test_client().get("/ads.txt")
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/plain"
+    assert response.get_data(as_text=True).strip() == (
+        "google.com, pub-5353581270059224, DIRECT, f08c47fec0942fa0"
+    )
+
+
+def test_adsense_loader_is_limited_to_public_pages():
+    client = app.test_client()
+    adsense_loader = b"adsbygoogle.js?client=ca-pub-5353581270059224"
+
+    assert adsense_loader in client.get("/").data
+    assert adsense_loader in client.get("/pricing").data
+    assert adsense_loader in client.get("/privacy").data
+    assert adsense_loader not in client.get("/auth/login").data
+
+    student_client, _ = student("adsui@example.test", "adsui")
+    assert adsense_loader not in student_client.get("/student/dashboard").data
+
+
 def test_vercel_uses_writable_temporary_upload_directory(monkeypatch, tmp_path):
     from extensions import create_app
     import tempfile

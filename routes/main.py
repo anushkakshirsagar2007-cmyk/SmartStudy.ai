@@ -48,6 +48,14 @@ def google_site_verification():
         mimetype='text/html'
     )
 
+@main_bp.route('/ads.txt')
+def ads_txt():
+    return send_from_directory(
+        os.path.join(current_app.root_path, 'public'),
+        'ads.txt',
+        mimetype='text/plain'
+    )
+
 @main_bp.route('/robots.txt')
 def robots():
     body = ("User-agent: *\nAllow: /\n"
