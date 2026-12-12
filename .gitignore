@@ -9,3 +9,5 @@ __pycache__/
 venv/
 node_modules/
 backups/
+.env.*
+.env*
