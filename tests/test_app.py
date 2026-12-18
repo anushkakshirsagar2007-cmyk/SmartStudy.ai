@@ -140,11 +140,24 @@ def test_public_pricing_page_explains_manual_payment_and_document_uploads():
 
     assert response.status_code == 200
     assert b"Pricing Plans | SmartStudy.ai" in response.data
+    assert b'<header class="mast">' in response.data
+    assert b'class="price-layout"' in response.data
+    assert b'class="pricing-hero"' not in response.data
     assert b"Study document uploads are available on every plan" in response.data
     assert b"up to 3 study document uploads" not in response.data
     assert b"12-digit UTR" in response.data
     assert b"admin confirms the payment" in response.data
     assert b"/payment/pricing" not in response.data
+
+
+def test_authenticated_pricing_actions_keep_their_destinations():
+    client, _ = student("pricingui@example.test", "pricingui")
+
+    response = client.get("/pricing")
+
+    assert response.status_code == 200
+    assert b'href="/payment/pricing"' in response.data
+    assert b'href="/student/dashboard"' in response.data
 
 
 def test_institution_plan_is_not_available_as_single_user_checkout():
