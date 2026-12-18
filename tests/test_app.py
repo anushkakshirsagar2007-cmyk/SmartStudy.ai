@@ -82,6 +82,10 @@ def test_public_homepage_and_static_assets_load():
 
     assert homepage.status_code == 200
     assert b"SmartStudy.ai" in homepage.data
+    assert b'<header class="mast">' in homepage.data
+    assert b'<section class="opening" id="opening">' in homepage.data
+    assert b"landing-nav" not in homepage.data
+    assert b"landing-hero" not in homepage.data
     assert stylesheet.status_code == 200
     assert b"body" in stylesheet.data
     assert script.status_code == 200

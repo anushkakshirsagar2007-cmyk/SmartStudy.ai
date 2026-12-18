@@ -3,136 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="SmartStudy.ai – Your AI-powered study partner. Generate notes, quizzes, flashcards, and chat with AI." />
+  <meta name="description" content="SmartStudy.ai turns course documents and captioned YouTube lessons into notes, practice quizzes, and flashcards you can return to." />
+  <title>SmartStudy.ai – Study from the page</title>
   <meta name="google-site-verification" content="agIm2Ck6NOcoBLQCeEkGIGZtKdtsrRWOW1se2j_eEeQ" />
-  <title>SmartStudy.ai – Your AI-Powered Study Partner</title>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5353581270059224"
      crossorigin="anonymous"></script>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png" />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;0,9..144,700;1,9..144,560&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-  <style>
-    .stats-strip { background: rgba(255,255,255,.07); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 1.5rem 2rem; display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap; margin-top: 3rem; }
-    .strip-stat { text-align: center; }
-    .strip-val { font-size: 1.75rem; font-weight: 800; color: #fff; font-family: 'Outfit', sans-serif; }
-    .strip-label { font-size: .75rem; color: rgba(255,255,255,.55); margin-top: .25rem; }
-    .floating-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: .75rem; color: #fff; font-size: .85rem; font-weight: 500; backdrop-filter: blur(8px); animation: float 3s ease-in-out infinite; }
-    .floating-card:nth-child(2) { animation-delay: -1.5s; }
-    @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-    .floating-cards { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2.5rem; }
-  </style>
   <link rel="canonical" href="{{ site_url }}/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SmartStudy.ai" />
-  <meta property="og:title" content="SmartStudy.ai – Your AI-Powered Study Partner" />
-  <meta property="og:description" content="Turn your PDFs and notes into summaries, quizzes and flashcards with AI. Plan your study time and track progress." />
+  <meta property="og:title" content="SmartStudy.ai – Study from the page" />
+  <meta property="og:description" content="Turn your course materials into study notes, quizzes, and flashcards you can return to." />
   <meta property="og:url" content="{{ site_url }}/" />
   <meta name="twitter:card" content="summary" />
-</head>
-<body>
-  <div class="landing">
-    <!-- Nav -->
-    <nav class="landing-nav">
-      <a href="/" class="logo-link" style="display:flex;align-items:center;gap:.75rem;text-decoration:none">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SmartStudy.ai Logo" style="width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 4px 15px rgba(124,58,237,0.4);" />
-        <div class="logo-text" style="color:#fff;font-size:1.35rem;font-weight:800;font-family:'Outfit',sans-serif;">SmartStudy<span style="color:#A78BFA">.ai</span></div>
-      </a>
-      <div style="display:flex;align-items:center;gap:1rem">
-        <a href="{{ url_for('main.pricing') }}" style="color:rgba(255,255,255,.8);font-weight:600;font-size:.9rem;text-decoration:none;padding:.5rem .85rem;border-radius:8px;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">Pricing</a>
-        <a href="{{ url_for('auth.login') }}" style="color:rgba(255,255,255,.8);font-weight:600;font-size:.9rem;text-decoration:none;padding:.5rem 1rem;border-radius:8px;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">Sign In</a>
-        <a href="{{ url_for('auth.register') }}" class="hero-btn-primary" style="padding:.6rem 1.25rem;font-size:.9rem">Get Started Free</a>
-      </div>
-    </nav>
-
-    <!-- Hero -->
-    <section class="landing-hero">
-      <div class="hero-glow"></div>
-      <div style="position:relative;z-index:1;max-width:800px">
-        <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:100px;padding:.35rem 1rem;margin-bottom:1.5rem;font-size:.8rem;color:#C4B5FD;font-weight:600">
-          ✦ Powered by OpenAI GPT &nbsp;·&nbsp; 100% Free to Start
-        </div>
-        <h1 class="hero-title">
-          Study Smarter with<br /><span class="gradient-text">AI at Your Side</span>
-        </h1>
-        <p class="hero-subtitle">
-          Upload class materials or paste a YouTube lesson. Get clear study notes, quizzes, flashcards, and helpful answers when you need them.
-        </p>
-        <div class="hero-actions">
-          <a href="{{ url_for('auth.register') }}" class="hero-btn-primary">
-            🚀 Start Studying Free
-          </a>
-          <a href="{{ url_for('auth.login') }}" class="hero-btn-outline">
-            Sign In →
-          </a>
-          <a href="{{ url_for('main.pricing') }}" class="hero-btn-outline">
-            Compare Plans
-          </a>
-        </div>
-
-        <!-- Floating cards showing AI features -->
-        <div class="floating-cards">
-          <div class="floating-card">📄 &nbsp;PDF → Study Notes</div>
-          <div class="floating-card">❓ &nbsp;AI Quiz Generator</div>
-          <div class="floating-card">🃏 &nbsp;Smart Flashcards</div>
-          <div class="floating-card">💬 &nbsp;Ask AI Anything</div>
-        </div>
-
-        <!-- Stats strip -->
-        <div class="stats-strip">
-          <div class="strip-stat"><div class="strip-val">AI-Powered</div><div class="strip-label">Note & Quiz Generation</div></div>
-          <div class="strip-stat"><div class="strip-val">Instant</div><div class="strip-label">Document Analysis</div></div>
-          <div class="strip-stat"><div class="strip-val">100%</div><div class="strip-label">Private & Secure</div></div>
-          <div class="strip-stat"><div class="strip-val">Free</div><div class="strip-label">To Get Started</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section class="features-section">
-      <div style="text-align:center;max-width:560px;margin:0 auto">
-        <div class="badge badge-primary" style="font-size:.8rem;padding:.35rem .875rem;margin-bottom:1rem">Everything You Need</div>
-        <h2 style="margin-bottom:1rem">The Complete AI Study Platform</h2>
-        <p>Everything a student needs to learn faster, retain more, and perform better — all in one beautiful, intelligent platform.</p>
-      </div>
-
-      <div class="features-grid">
-        {% set features = [
-          ('⚡', '#F5F3FF', '🟣', 'AI Study Workspace', 'Upload PDFs, DOCX, and text files. Our AI extracts content and generates structured study notes automatically.'),
-          ('❓', '#FFF7ED', '🟠', 'Quiz Generator', 'Create multiple-choice quizzes from any document with AI. Practice, score yourself, and review detailed explanations.'),
-          ('🃏', '#F0FDF4', '🟢', 'Smart Flashcards', 'AI-generated flip cards for efficient memorization. Track mastery progress as you study.'),
-          ('💬', '#EFF6FF', '🔵', 'AI Chat Assistant', 'Ask questions about your documents and get intelligent, context-aware answers instantly.'),
-          ('📅', '#FDF4FF', '💜', 'Study Planner', 'Organize tasks with priorities, deadlines, and status tracking. Never miss an assignment again.'),
-          ('📈', '#ECFDF5', '🟢', 'Progress Analytics', 'Visualize your study activity, quiz scores, and learning trends with beautiful charts.'),
-          ('📝', '#FFFBEB', '🟡', 'Notes Manager', 'Create, edit, search, and bookmark notes. Rich markdown support with subject organization.'),
-          ('🔒', '#FEF2F2', '🔴', 'Private & Secure', 'Your documents and study data are completely private — other students cannot access your content.'),
-          ('▶️', '#FFF1F2', '🔴', 'YouTube Study Notes', 'Paste a video link to get its caption transcript, a clear summary, and organized study notes.')
-        ] %}
-        {% for icon, bg, _, title, desc in features %}
-        <div class="feature-card">
-          <div class="feature-icon-wrap" style="background:{{ bg }}">{{ icon }}</div>
-          <div class="feature-title">{{ title }}</div>
-          <p class="feature-desc">{{ desc }}</p>
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section style="background:linear-gradient(135deg,#0F0525,#2D1259);padding:5rem 5%;text-align:center">
-      <h2 style="color:#fff;font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:1rem">Ready to Study Smarter?</h2>
-      <p style="color:rgba(255,255,255,.65);max-width:480px;margin:0 auto 2rem;font-size:1rem">Join students using AI to learn faster and score higher. Free to get started.</p>
-      <a href="{{ url_for('auth.register') }}" class="hero-btn-primary" style="font-size:1.0625rem;padding:1rem 2.25rem">
-        Create Free Account →
-      </a>
-    </section>
-
-    <footer class="landing-footer">
-      <p>© 2026 SmartStudy.ai – Your AI-Powered Study Partner &nbsp;·&nbsp; Built with Flask + OpenAI</p>
-      <p style="font-size:.85rem"><a href="{{ url_for('main.terms') }}">Terms</a> · <a href="{{ url_for('main.privacy') }}">Privacy</a> · <a href="{{ url_for('main.refund') }}">Refunds</a></p>
-    </footer>
-  </div>
-
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="landing">
+  <a href="#opening" class="skip" style="position:absolute;left:-999px;top:0;">Skip to content</a>
+  <header class="mast">
+    <a href="{{ url_for('main.index') }}" class="logo-link">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="32" height="32" style="width:32px;height:32px;" />
+      <div class="logo-text">SmartStudy<span>.ai</span></div>
+    </a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="mast-links">Menu</button>
+    <nav class="mast-links" id="mast-links" aria-label="Primary">
+      <a href="#index">Tools</a>
+      <a href="#comparison">Compared</a>
+      <a href="{{ url_for('main.pricing') }}">Pricing</a>
+    </nav>
+    <div class="mast-actions">
+      <a href="{{ url_for('auth.login') }}" class="hero-btn-outline" style="padding:0.5rem 0.85rem;">Sign in</a>
+      <a href="{{ url_for('auth.register') }}" class="hero-btn-primary" style="padding:0.5rem 0.9rem;">Create a free account</a>
+    </div>
+  </header>
+
+  <section class="opening" id="opening">
+    <div>
+      <p class="kicker">An academic workspace</p>
+      <h1>Study from the page, <em>not the prompt.</em></h1>
+      <p class="opening-lead">Bring a reading, a set of notes, or a captioned YouTube lesson. Leave with a summary, revision notes, a scored quiz, and a flashcard deck that stay in your account.</p>
+      <div class="opening-actions">
+        <a href="{{ url_for('auth.register') }}" class="hero-btn-primary">Create a free account</a>
+        <a href="{{ url_for('auth.login') }}" class="hero-btn-outline">Open your workspace</a>
+      </div>
+    </div>
+
+    <div class="sheet-stack" aria-hidden="true">
+      <article class="sheet sheet-a">
+        <div class="sheet-label">Notes · from your file</div>
+        <h3>What to keep from the chapter</h3>
+        <p>A short summary, then the definitions and steps worth rewriting by hand before the exam.</p>
+        <div class="sheet-meta">Saved to your subject folder</div>
+      </article>
+      <article class="sheet sheet-b">
+        <div class="sheet-label">Quiz · question 3</div>
+        <h3>What powers ATP synthase?</h3>
+        <p>The proton gradient across the inner mitochondrial membrane — with an explanation you can review after you answer.</p>
+        <div class="sheet-meta">Score stored with the attempt</div>
+      </article>
+      <article class="sheet sheet-c">
+        <div class="sheet-label">Flashcard · recall</div>
+        <h3>Front: chemiosmosis</h3>
+        <p>Flip the card. Mark it mastered when you can say it without looking.</p>
+        <div class="sheet-meta">Space to flip · arrows to move</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="What SmartStudy offers">
+    <div>
+      <strong>Free to start</strong>
+      <span>Create an account and explore the study tools without paying upfront.</span>
+    </div>
+    <div>
+      <strong>Study resources</strong>
+      <span>Build notes, quizzes, and flashcards from your course materials.</span>
+    </div>
+    <div>
+      <strong>Private workspace</strong>
+      <span>Your study documents stay separated from other students’ accounts.</span>
+    </div>
+    <div>
+      <strong>Captions required</strong>
+      <span>YouTube notes use the video’s existing captions.</span>
+    </div>
+  </section>
+
+  <section class="index-section" id="index">
+    <div class="index-head">
+      <h2>What the workspace actually does</h2>
+      <p>Each tool is tied to something you uploaded or wrote. Nothing here is a separate chatbot tab you have to copy into.</p>
+    </div>
+    <div class="index-list">
+      <article class="index-row">
+        <span class="index-no">01</span>
+        <h3>Documents</h3>
+        <p>Upload PDF, Word, text, or Markdown. The workspace keeps the file, a summary, and structured notes together.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">02</span>
+        <h3>YouTube lessons</h3>
+        <p>Paste a link. If the video has captions, you get the transcript, a short summary, and organized notes.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">03</span>
+        <h3>Practice quizzes</h3>
+        <p>Multiple-choice questions drawn from that material, with explanations, a score, and a history of attempts.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">04</span>
+        <h3>Flashcards</h3>
+        <p>A flip deck for the same source. Shuffle it, mark cards mastered, and track how much of the deck you know.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">05</span>
+        <h3>Study tutor</h3>
+        <p>Ask questions against a document you already uploaded, or ask a general academic question in the same chat.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">06</span>
+        <h3>Planner</h3>
+        <p>To do, in progress, and completed — with priority, subject, and a due date on each task.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">07</span>
+        <h3>Progress</h3>
+        <p>A week of study activity, subject mix, task completion, and how quiz scores have moved.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">08</span>
+        <h3>Notes manager</h3>
+        <p>Create, edit, search, and bookmark study notes, organized by subject.</p>
+      </article>
+      <article class="index-row">
+        <span class="index-no">09</span>
+        <h3>Private workspace</h3>
+        <p>Your documents and study data are private to your account.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="compare" id="comparison">
+    <div class="compare-head">
+      <h2>Why this is not a chat window</h2>
+      <p>A general chatbot can draft an answer. It does not keep a course folder, score a quiz, or hold a deck you can review next week.</p>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Work</th>
+          <th>SmartStudy.ai</th>
+          <th>A general chatbot</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Course material</td>
+          <td>A document stays in your workspace with its notes.</td>
+          <td>It lives in a thread you have to find again.</td>
+        </tr>
+        <tr>
+          <td>Recall</td>
+          <td>One action builds a deck you can flip and mark.</td>
+          <td>You get a block of text to copy elsewhere.</td>
+        </tr>
+        <tr>
+          <td>Testing</td>
+          <td>A quiz scores itself and keeps the attempt.</td>
+          <td>You check your own answers in the chat.</td>
+        </tr>
+        <tr>
+          <td>Schedule</td>
+          <td>A planner sits next to the material.</td>
+          <td>Deadlines need another app.</td>
+        </tr>
+        <tr>
+          <td>Saved work</td>
+          <td>Notes, quizzes, and flashcards stay tied to your account.</td>
+          <td>Study materials may need to be organized separately.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="close-band">
+    <div>
+      <h2>Open a workspace and put a chapter in it.</h2>
+      <p>Create a free account and try notes, a quiz, and flashcards with your own course materials.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('auth.register') }}" class="hero-btn-primary">Create a free account</a>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <strong>SmartStudy.ai</strong>
+    <span>© 2026 · Notes, quizzes, flashcards, and a planner for your own coursework.</span>
+  </footer>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
