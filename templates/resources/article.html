@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{{ guide.description }}" />
+  <meta name="google-adsense-account" content="ca-pub-5353581270059224" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5353581270059224"
+     crossorigin="anonymous"></script>
+  <title>{{ guide.title }} | SmartStudy.ai Study Guides</title>
+  <link rel="canonical" href="{{ site_url }}{{ url_for('main.resource_article', slug=guide.slug) }}" />
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;0,9..144,700;1,9..144,560&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="landing">
+  <header class="mast">
+    <a href="{{ url_for('main.index') }}" class="logo-link">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="32" height="32" style="width:32px;height:32px;" />
+      <div class="logo-text">SmartStudy<span>.ai</span></div>
+    </a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="mast-links">Menu</button>
+    <nav class="mast-links" id="mast-links" aria-label="Primary">
+      <a href="{{ url_for('main.index') }}">Home</a>
+      <a href="{{ url_for('main.resources') }}" aria-current="page">Study guides</a>
+      <a href="{{ url_for('main.pricing') }}">Pricing</a>
+    </nav>
+    <div class="mast-actions">
+      <a href="{{ url_for('auth.login') }}" class="hero-btn-outline" style="padding:0.5rem 0.85rem;">Sign in</a>
+      <a href="{{ url_for('auth.register') }}" class="hero-btn-primary" style="padding:0.5rem 0.9rem;">Create a free account</a>
+    </div>
+  </header>
+
+  <main class="resource-article">
+    <a class="resource-back" href="{{ url_for('main.resources') }}">← All study guides</a>
+    <article>
+      <header class="resource-article-head">
+        <p class="kicker">Study guide · {{ guide.read_time }}</p>
+        <h1>{{ guide.title }}</h1>
+        <p class="resource-deck">{{ guide.description }}</p>
+      </header>
+
+      <div class="resource-body">
+        {% for section in guide.sections %}
+        <section class="resource-section">
+          <h2>{{ section.heading }}</h2>
+          {% for paragraph in section.paragraphs %}
+          <p>{{ paragraph }}</p>
+          {% endfor %}
+          {% if section.steps %}
+          <ol class="resource-steps">
+            {% for step in section.steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+          {% if section.example %}
+          <div class="resource-example">
+            <p><strong>{{ section.example.prompt }}</strong></p>
+            <p>{{ section.example.answer }}</p>
+          </div>
+          {% endif %}
+        </section>
+        {% endfor %}
+      </div>
+    </article>
+    <aside class="resource-next">
+      <h2>Put the method to work</h2>
+      <p>Use your own course material to make a set of questions, a flashcard deck, or a short study plan.</p>
+      <a class="hero-btn-primary" href="{{ url_for('auth.register') }}">Create a free account</a>
+    </aside>
+  </main>
+
+  <footer class="colophon">
+    <strong>SmartStudy.ai</strong>
+    <span><a href="{{ url_for('main.resources') }}">All study guides</a> · <a href="{{ url_for('main.index') }}">Home</a></span>
+  </footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

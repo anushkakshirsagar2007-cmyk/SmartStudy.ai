@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{% if page == 'terms' %}Terms of Service{% elif page == 'privacy' %}Privacy Policy{% else %}Refund Policy{% endif %} | SmartStudy.ai</title>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5353581270059224"
-     crossorigin="anonymous"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 <style>.legal{max-width:760px;margin:3rem auto;padding:0 1.25rem;line-height:1.7}.legal h1{margin-bottom:.25rem}.legal h2{margin-top:1.75rem}</style></head>
 <body style="background:#fff;color:#1f2937"><main class="legal">
@@ -19,7 +17,7 @@
 <h2>What we collect</h2><p>Your name, email, password (stored hashed), the documents, notes, tasks and quiz results you create, and basic usage activity.</p>
 <h2>How it is used</h2><p>To run your account and study features. Text from documents you ask the AI to process is sent to our AI provider (OpenAI or OpenRouter) to generate your results. We do not sell your data.</p>
 <h2>Payments</h2><p>UPI payments are sent directly to the UPI ID shown at checkout. We store the payment reference (UTR) you submit; a plan stays inactive until an administrator verifies the payment.</p>
-<h2>Advertising</h2><p>This site may use Google AdSense to display ads on public pages. Google and its partners may use cookies or similar technologies to collect or receive information from this site and other sites to provide, measure, and personalize ads, subject to your settings, consent, and applicable law. Learn more in <a href="https://policies.google.com/technologies/ads">Google's advertising privacy information</a> and manage ad personalization in <a href="https://adssettings.google.com/">Google Ads Settings</a>.</p>
+<h2>Advertising</h2><p>We may use Google AdSense on public study-resource articles after the site is approved. Google and its partners may use cookies or similar technologies to collect or receive information from this site and other sites to provide, measure, and personalize ads, subject to your settings, consent, and applicable law. Learn more in <a href="https://policies.google.com/technologies/ads">Google's advertising privacy information</a> and manage ad personalization in <a href="https://adssettings.google.com/">Google Ads Settings</a>.</p>
 <h2>Your choices</h2><p>You can delete your notes, documents and quizzes at any time. To delete your account and data, contact {{ support_email }}.</p>
 {% else %}
 <h1>Refund Policy</h1><p>{{ business_name }} · Last updated: {{ now.strftime('%d %B %Y') }}</p>

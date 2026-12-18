@@ -6,8 +6,7 @@
   <meta name="description" content="SmartStudy.ai turns course documents and captioned YouTube lessons into notes, practice quizzes, and flashcards you can return to." />
   <title>SmartStudy.ai – Study from the page</title>
   <meta name="google-site-verification" content="agIm2Ck6NOcoBLQCeEkGIGZtKdtsrRWOW1se2j_eEeQ" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5353581270059224"
-     crossorigin="anonymous"></script>
+  <meta name="google-adsense-account" content="ca-pub-5353581270059224" />
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png" />
   <link rel="canonical" href="{{ site_url }}/" />
   <meta property="og:type" content="website" />
@@ -28,6 +27,7 @@
     <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="mast-links">Menu</button>
     <nav class="mast-links" id="mast-links" aria-label="Primary">
       <a href="#index">Tools</a>
+      <a href="{{ url_for('main.resources') }}">Study guides</a>
       <a href="#comparison">Compared</a>
       <a href="{{ url_for('main.pricing') }}">Pricing</a>
     </nav>

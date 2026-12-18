@@ -107,17 +107,40 @@ def test_ads_txt_is_served_for_the_configured_publisher():
     )
 
 
-def test_adsense_loader_is_limited_to_public_pages():
+def test_adsense_script_is_limited_to_study_articles():
     client = app.test_client()
     adsense_loader = b"adsbygoogle.js?client=ca-pub-5353581270059224"
 
-    assert adsense_loader in client.get("/").data
-    assert adsense_loader in client.get("/pricing").data
-    assert adsense_loader in client.get("/privacy").data
+    for path in ("/", "/pricing", "/terms", "/privacy", "/refund", "/resources"):
+        assert adsense_loader not in client.get(path).data
+
+    article = client.get("/resources/turn-notes-into-a-self-test")
+    assert article.status_code == 200
+    assert adsense_loader in article.data
     assert adsense_loader not in client.get("/auth/login").data
 
     student_client, _ = student("adsui@example.test", "adsui")
     assert adsense_loader not in student_client.get("/student/dashboard").data
+
+
+def test_public_study_guides_are_listed_and_in_sitemap():
+    client = app.test_client()
+
+    index = client.get("/resources")
+    assert index.status_code == 200
+    assert b"Turn class notes into a self-test" in index.data
+    assert b"Build flashcards that test one idea" in index.data
+    assert b"Plan a focused 45-minute study session" in index.data
+
+    guide = client.get("/resources/build-useful-flashcards")
+    assert guide.status_code == 200
+    assert b"Where does glycolysis take place?" in guide.data
+    assert b"Try to answer before flipping the card." in guide.data
+    assert client.get("/resources/not-a-guide").status_code == 404
+
+    sitemap = client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/resources</loc>" in sitemap
+    assert "/resources/build-useful-flashcards</loc>" in sitemap
 
 
 def test_vercel_uses_writable_temporary_upload_directory(monkeypatch, tmp_path):

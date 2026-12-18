@@ -166,9 +166,10 @@ Upload size is not the only processing constraint: the app downloads each file t
 - **Tests:** install `requirements.txt`, then run `pytest -q`. Install the browser once with `python -m playwright install chromium` to run the real-browser E2E test. The live OpenRouter integration test is skipped unless `OPENROUTER_API_KEY` is set; it sends real requests using the configured model.
 
 ## Google AdSense
-- The AdSense loader is limited to public pages; authenticated, sign-in, and admin pages do not load ads.
-- `/ads.txt` publishes the existing AdSense publisher ID. Confirm it matches your approved AdSense account after deployment.
-- Enable Auto ads and complete site review in AdSense. Ad serving is not guaranteed by the code alone; fixed ad units also require slot IDs from your AdSense account.
+- `/ads.txt` publishes the existing AdSense publisher ID. Confirm it matches your AdSense account after deployment.
+- The site association meta tag is present. The AdSense loader appears only on study-resource articles, not on the homepage, resource directory, pricing, legal, sign-in, payment, or authenticated app screens.
+- Study-resource articles are drafts. Review and edit them before requesting another site review; if you have not reviewed them, keep Auto ads disabled in AdSense.
+- Request a new site review only after the public guides provide useful, original content. Approval and ad serving are Google's decision.
 - Configure a Google-certified consent management platform in AdSense for regions where consent is required, and keep the Privacy Policy aligned with your actual settings.
 
 ## ✅ Launch checklist
